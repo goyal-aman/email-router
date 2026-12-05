@@ -7,17 +7,27 @@ import (
 	"github.com/hashicorp/go-plugin"
 )
 
+// SelectArgs bundles downstreams and request metadata for the net/rpc Plugin.Select call.
+type SelectArgs struct {
+	Downstreams []types.Downstream
+	Metadata    types.Metadata
+}
+
 // Selector is the interface that we're exposing as a plugin.
 type Selector interface {
-	Select(downstreams []types.Downstream) ([]types.Downstream, error)
+	Select(downstreams []types.Downstream, metadata types.Metadata) ([]types.Downstream, error)
 }
 
 // Here is an implementation that talks over RPC
 type SelectorRPC struct{ client *rpc.Client }
 
-func (g *SelectorRPC) Select(downstreams []types.Downstream) ([]types.Downstream, error) {
+func (g *SelectorRPC) Select(downstreams []types.Downstream, metadata types.Metadata) ([]types.Downstream, error) {
 	var resp []types.Downstream
-	err := g.client.Call("Plugin.Select", downstreams, &resp)
+	args := SelectArgs{
+		Downstreams: downstreams,
+		Metadata:    metadata,
+	}
+	err := g.client.Call("Plugin.Select", args, &resp)
 	if err != nil {
 		return make([]types.Downstream, 0), err
 	}
@@ -29,9 +39,9 @@ type SelectorRPCServer struct {
 	Impl Selector
 }
 
-func (s *SelectorRPCServer) Select(args []types.Downstream, resp *[]types.Downstream) error {
+func (s *SelectorRPCServer) Select(args SelectArgs, resp *[]types.Downstream) error {
 	var err error
-	*resp, err = s.Impl.Select(args)
+	*resp, err = s.Impl.Select(args.Downstreams, args.Metadata)
 	return err
 }
 

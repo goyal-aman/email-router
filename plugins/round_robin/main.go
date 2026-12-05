@@ -20,8 +20,9 @@ go build -o ./plugins/round_robin/round-robin-plugin ./plugins/round_robin/main.
 // Here is a real implementation of Selector
 type RoundRobinSelector struct{}
 
-func (s *RoundRobinSelector) Select(downstreams []types.Downstream) ([]types.Downstream, error) {
+func (s *RoundRobinSelector) Select(downstreams []types.Downstream, metadata types.Metadata) ([]types.Downstream, error) {
 	log.Println("Executing RoundRobin plugin...")
+	log.Printf("Metadata: from=%s to=%v origin=%s", metadata.From, metadata.To, metadata.Origin)
 
 	// Simple logic: just pick the first one for now, or implement actual round robin state
 	// Note: Plugins are separate processes, so keeping state in memory works as long as the process lives.
