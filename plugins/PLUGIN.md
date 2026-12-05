@@ -32,7 +32,7 @@ Both the Host and the Plugin share a common interface defined in `src/shared/int
 
 ```go
 type Selector interface {
-    Select(downstreams []types.Downstream) (string, error)
+    Select(downstreams []types.Downstream, metadata types.Metadata) ([]types.Downstream, error)
 }
 ```
 
@@ -60,7 +60,7 @@ client := plugin.NewClient(...)
 rpcClient, _ := client.Client()
 raw, _ := rpcClient.Dispense("selector")
 selector := raw.(shared.Selector)
-result, _ := selector.Select(downstreams)
+result, _ := selector.Select(downstreams, metadata)
 ```
 
 ## How to write a new plugin

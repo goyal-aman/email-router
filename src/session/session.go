@@ -64,7 +64,12 @@ func (s *Session) Data(r io.Reader) error {
 
 	// 4. Call the plugin
 	log.Println("Calling plugin selector...")
-	orderedDownstreams, err := selector.Select(s.CurrentUser.Downstreams)
+	metadata := types.Metadata{
+		From:   s.From,
+		To:     s.To,
+		Origin: s.CurrentUser.Email,
+	}
+	orderedDownstreams, err := selector.Select(s.CurrentUser.Downstreams, metadata)
 	if err != nil {
 		log.Printf("Plugin selection failed: %v", err)
 		return err
